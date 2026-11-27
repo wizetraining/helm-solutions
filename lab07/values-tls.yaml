@@ -1,0 +1,8 @@
+# Lab 07 - HTTPS : à ajouter APRÈS values-ingress.yaml
+# Le Secret countvisit-tls est créé à la main (kubectl create secret tls)
+webapp:
+  ingress:
+    tls:
+      - secretName: countvisit-tls
+        hosts:
+          - countvisit.192.168.56.200.nip.io

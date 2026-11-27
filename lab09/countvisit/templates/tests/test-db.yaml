@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "countvisit.fullname" . }}-test-db
+  labels:
+    {{- include "countvisit.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  restartPolicy: Never
+  containers:
+  - name: psql
+    image: {{ .Values.postgres.image | default "public.ecr.aws/wizetraining/postgres:16-alpine" }}
+    env:
+      {{- include "countvisit.pgEnv" . | nindent 6 }}
+    command: ["sh", "-c"]
+    args:
+    - |
+      echo "Compteur actuel :"
+      psql -tAc "SELECT count FROM hits WHERE id = 1"

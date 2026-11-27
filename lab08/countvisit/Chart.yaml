@@ -1,0 +1,11 @@
+apiVersion: v2
+name: countvisit
+description: Countvisit, le compteur de visites, et sa base PostgreSQL
+type: application
+version: 0.5.0
+appVersion: "v1"
+dependencies:
+  - name: postgres
+    version: 0.1.0
+    repository: file://../postgres
+    condition: postgres.enabled

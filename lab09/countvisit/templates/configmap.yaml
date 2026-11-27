@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "countvisit.fullname" . }}-config
+  labels:
+    {{- include "countvisit.labels" . | nindent 4 }}
+data:
+  PG_HOST: {{ include "countvisit.dbHost" . | quote }}
+  PG_PORT: {{ include "countvisit.dbPort" . | quote }}
+  PG_USER: {{ .Values.global.database.user | quote }}
+  PG_DB: {{ .Values.global.database.name | quote }}

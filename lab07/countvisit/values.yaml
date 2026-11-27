@@ -1,0 +1,56 @@
+# Valeurs par défaut du chart countvisit
+
+# Remplacent le nom du chart dans le nom des objets (voir _helpers.tpl)
+nameOverride: ""
+fullnameOverride: ""
+
+replicaCount: 2
+
+webapp:
+  image:
+    repository: public.ecr.aws/wizetraining/webapp-count-secure
+    tag: ""                      # vide = appVersion du Chart.yaml
+    pullPolicy: IfNotPresent
+  service:
+    type: NodePort               # ClusterIP, NodePort ou LoadBalancer
+    port: 80
+    nodePort: ""                 # vide = choisi par Kubernetes (NodePort uniquement)
+  ingress:
+    enabled: false
+    className: traefik
+    annotations: {}
+    hosts:
+      - host: countvisit.local
+        paths:
+          - /
+    tls: []
+    # tls:
+    #   - secretName: countvisit-tls
+    #     hosts:
+    #       - countvisit.local
+  probes:
+    enabled: true
+  resources: {}
+  # resources:
+  #   requests:
+  #     cpu: 50m
+  #     memory: 64Mi
+  #   limits:
+  #     memory: 128Mi
+  extraEnv: []
+  # extraEnv:
+  #   - name: LOG_LEVEL
+  #     value: debug
+
+postgres:
+  image: public.ecr.aws/wizetraining/postgres:16-alpine
+  user: postgres
+  # Mot de passe : si vide, il est généré à l'installation puis conservé.
+  password: ""
+  # Secret existant à utiliser à la place (clés "username" et "password").
+  # S'il est renseigné, le chart ne crée pas de Secret.
+  existingSecret: ""
+  database: countvisit
+  initialCount: 0                # valeur de départ du compteur (premier démarrage seulement)
+  storage: 1Gi
+  resources: {}

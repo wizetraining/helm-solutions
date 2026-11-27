@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "countvisit.fullname" . }}-test-webapp
+  labels:
+    {{- include "countvisit.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  restartPolicy: Never
+  containers:
+  - name: wget
+    image: public.ecr.aws/wizetraining/busybox:latest
+    command: ["sh", "-c"]
+    args:
+    - |
+      url=http://{{ include "countvisit.fullname" . }}-webapp:{{ .Values.webapp.service.port }}/healthz
+      echo "GET $url"
+      wget -qO- "$url"

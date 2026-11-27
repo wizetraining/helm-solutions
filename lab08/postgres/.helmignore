@@ -1,0 +1,9 @@
+# Fichiers ignorés par helm package
+.DS_Store
+.git/
+.gitignore
+*.swp
+*.bak
+*.tmp
+.vscode/
+.idea/

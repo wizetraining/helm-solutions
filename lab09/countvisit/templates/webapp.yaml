@@ -1,0 +1,88 @@
+{{- $fullname := include "countvisit.fullname" . -}}
+{{- if and .Values.webapp.service.nodePort (ne .Values.webapp.service.type "NodePort") }}
+{{- fail "webapp.service.nodePort n'a de sens qu'avec webapp.service.type=NodePort" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}-webapp
+  labels:
+    {{- include "countvisit.labels" . | nindent 4 }}
+    app.kubernetes.io/component: webapp
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "countvisit.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: webapp
+  template:
+    metadata:
+      labels:
+        {{- include "countvisit.labels" . | nindent 8 }}
+        app.kubernetes.io/component: webapp
+      annotations:
+        # Toute modification de la configuration change ce hash, donc redémarre les Pods
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      containers:
+      - name: webapp
+        image: {{ include "countvisit.image" . | quote }}
+        imagePullPolicy: {{ .Values.webapp.image.pullPolicy }}
+        ports:
+        - name: http
+          containerPort: 5000
+        envFrom:
+        - configMapRef:
+            name: {{ $fullname }}-config
+        {{- with .Values.webapp.extraEnv }}
+        env:
+        {{- range . }}
+        - name: {{ .name }}
+          value: {{ .value | quote }}
+        {{- end }}
+        {{- end }}
+        {{- if .Values.webapp.probes.enabled }}
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+        {{- end }}
+        {{- with .Values.webapp.resources }}
+        resources:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        volumeMounts:
+        - name: pg-password
+          mountPath: /etc/app/secrets
+          readOnly: true
+      volumes:
+      - name: pg-password
+        secret:
+          secretName: {{ include "countvisit.secretName" . }}
+          items:
+          - key: password
+            path: pg_password
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $fullname }}-webapp
+  labels:
+    {{- include "countvisit.labels" . | nindent 4 }}
+    app.kubernetes.io/component: webapp
+spec:
+  type: {{ .Values.webapp.service.type }}
+  selector:
+    {{- include "countvisit.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: webapp
+  ports:
+  - name: http
+    port: {{ .Values.webapp.service.port }}
+    targetPort: http
+    {{- if and (eq .Values.webapp.service.type "NodePort") .Values.webapp.service.nodePort }}
+    nodePort: {{ .Values.webapp.service.nodePort }}
+    {{- end }}

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: postgres
+description: Une base PostgreSQL mono-instance, pour le développement et la formation
+type: application
+version: 0.1.0
+appVersion: "16"

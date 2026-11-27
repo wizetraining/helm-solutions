@@ -1,0 +1,43 @@
+{{- if .Values.backup.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "countvisit.fullname" . }}-backup
+  labels:
+    {{- include "countvisit.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": pre-upgrade,pre-rollback
+    "helm.sh/hook-weight": "-5"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 120
+  template:
+    metadata:
+      labels:
+        {{- include "countvisit.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: backup
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: backup
+        image: {{ .Values.postgres.image | default "public.ecr.aws/wizetraining/postgres:16-alpine" }}
+        env:
+          {{- include "countvisit.pgEnv" . | nindent 10 }}
+        command: ["sh", "-c"]
+        args:
+        - |
+          set -e
+          f=/backups/countvisit-rev{{ .Release.Revision }}-$(date +%Y%m%d-%H%M%S).sql
+          echo "Sauvegarde de $PGDATABASE vers $f..."
+          pg_dump > "$f"
+          echo "Sauvegarde terminée : $(wc -c < "$f") octets"
+          ls -1 /backups
+        volumeMounts:
+        - name: backups
+          mountPath: /backups
+      volumes:
+      - name: backups
+        persistentVolumeClaim:
+          claimName: {{ include "countvisit.fullname" . }}-backups
+{{- end }}

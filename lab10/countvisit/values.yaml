@@ -1,0 +1,80 @@
+# Valeurs par défaut du chart countvisit
+
+# Remplacent le nom du chart dans le nom des objets (voir _helpers.tpl)
+nameOverride: ""
+fullnameOverride: ""
+
+replicaCount: 2
+
+# Images privées : noms de Secrets "dockerconfigjson" existants...
+imagePullSecrets: []
+# imagePullSecrets:
+#   - name: harbor-pull
+# ... ou Secret créé par le chart à partir d'identifiants
+imageCredentials:
+  create: false
+  registry: harbor.wizetraining.com
+  username: ""
+  password: ""
+
+webapp:
+  image:
+    repository: public.ecr.aws/wizetraining/webapp-count-secure
+    tag: ""                      # vide = appVersion du Chart.yaml
+    pullPolicy: IfNotPresent
+  service:
+    type: NodePort               # ClusterIP, NodePort ou LoadBalancer
+    port: 80
+    nodePort: ""                 # vide = choisi par Kubernetes (NodePort uniquement)
+  ingress:
+    enabled: false
+    className: traefik
+    annotations: {}
+    hosts:
+      - host: countvisit.local
+        paths:
+          - /
+    tls: []
+    # tls:
+    #   - secretName: countvisit-tls
+    #     hosts:
+    #       - countvisit.local
+  probes:
+    enabled: true
+  resources: {}
+  # resources:
+  #   requests:
+  #     cpu: 50m
+  #     memory: 64Mi
+  #   limits:
+  #     memory: 128Mi
+  extraEnv: []
+  # extraEnv:
+  #   - name: LOG_LEVEL
+  #     value: debug
+
+# Partagées avec le sous-chart postgres
+global:
+  database:
+    name: countvisit
+    user: postgres
+
+# Base embarquée : sous-chart "postgres" (voir Chart.yaml, dependencies)
+# Tout ce qui est sous cette clé est transmis au sous-chart.
+postgres:
+  enabled: true
+  password: ""
+  existingSecret: ""
+  initialCount: 0
+  storage: 1Gi
+
+# Base externe : utilisée quand postgres.enabled=false
+externalDatabase:
+  host: ""
+  port: 5432
+  existingSecret: ""             # Secret existant, clés "username" et "password"
+
+# Sauvegarde automatique de la base avant chaque upgrade et chaque rollback (hook)
+backup:
+  enabled: true
+  storage: 1Gi

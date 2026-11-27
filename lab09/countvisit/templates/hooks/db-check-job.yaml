@@ -1,0 +1,32 @@
+{{- if .Values.backup.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "countvisit.fullname" . }}-db-check
+  labels:
+    {{- include "countvisit.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": pre-upgrade,pre-rollback
+    "helm.sh/hook-weight": "-10"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 60
+  template:
+    metadata:
+      labels:
+        {{- include "countvisit.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: db-check
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: db-check
+        image: {{ .Values.postgres.image | default "public.ecr.aws/wizetraining/postgres:16-alpine" }}
+        env:
+          {{- include "countvisit.pgEnv" . | nindent 10 }}
+        command: ["sh", "-c"]
+        args:
+        - |
+          echo "Vérification de la base $PGHOST:$PGPORT..."
+          pg_isready -t 20 && echo "Base joignable."
+{{- end }}

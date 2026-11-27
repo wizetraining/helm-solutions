@@ -1,0 +1,37 @@
+{{- if .Values.webapp.ingress.enabled }}
+{{- $fullname := include "countvisit.fullname" . -}}
+{{- $port := .Values.webapp.service.port -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullname }}
+  labels:
+    {{- include "countvisit.labels" . | nindent 4 }}
+  {{- with .Values.webapp.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.webapp.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with .Values.webapp.ingress.tls }}
+  tls:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+  {{- range .Values.webapp.ingress.hosts }}
+  - host: {{ .host | quote }}
+    http:
+      paths:
+      {{- range .paths }}
+      - path: {{ . }}
+        pathType: Prefix
+        backend:
+          service:
+            name: {{ $fullname }}-webapp
+            port:
+              number: {{ $port }}
+      {{- end }}
+  {{- end }}
+{{- end }}

@@ -1,0 +1,33 @@
+# Application Argo CD : le chart vient de Harbor (OCI), les valeurs viennent de Git.
+# Remplacez <projet>, <prénom> et <utilisateur> (votre compte GitLab).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: countvisit-gitops
+  namespace: argocd
+  finalizers:
+    # Supprimer l'Application supprime aussi les objets qu'elle a créés
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    # Source 1 : le chart, dans Harbor (pas de préfixe oci:// pour Argo CD)
+    - repoURL: harbor.wizetraining.com/<projet>/<prénom>
+      chart: countvisit
+      targetRevision: 1.1.0
+      helm:
+        valueFiles:
+          - $values/values-prod.yaml
+    # Source 2 : le dépôt Git qui porte les valeurs, référencé sous le nom "values"
+    - repoURL: http://gitlab.wizetraining.com/<utilisateur>/countvisit-gitops.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: countvisit-gitops
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

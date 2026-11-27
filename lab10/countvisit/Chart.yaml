@@ -1,0 +1,23 @@
+apiVersion: v2
+name: countvisit
+description: Countvisit, le compteur de visites, et sa base PostgreSQL
+type: application
+version: 1.0.0
+appVersion: "v1"
+kubeVersion: ">=1.30.0-0"
+keywords:
+  - countvisit
+  - formation
+  - postgresql
+home: https://github.com/wizetraining/helm-solutions
+sources:
+  - https://github.com/wizetraining/helm-solutions
+maintainers:
+  - name: WizeTraining
+annotations:
+  category: Formation
+dependencies:
+  - name: postgres
+    version: 0.1.0
+    repository: file://../postgres
+    condition: postgres.enabled

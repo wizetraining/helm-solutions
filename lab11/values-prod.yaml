@@ -1,0 +1,24 @@
+# values-prod.yaml : valeurs de production de Countvisit, lues par Argo CD dans Git.
+# Remplacez <INGRESS_IP> par l'IP de Traefik (echo $INGRESS_IP).
+
+replicaCount: 3
+
+webapp:
+  service:
+    type: ClusterIP
+  ingress:
+    enabled: true
+    className: traefik
+    hosts:
+      - host: countvisit-gitops.<INGRESS_IP>.nip.io
+        paths:
+          - /
+
+postgres:
+  # Secret créé à la main dans le namespace (Argo CD ne peut pas utiliser "lookup")
+  existingSecret: countvisit-gitops-db
+
+backup:
+  # Argo CD joue les hooks pre-upgrade dès la première synchronisation (PreSync) :
+  # la base et le volume de sauvegarde n'existent pas encore à ce moment-là.
+  enabled: false

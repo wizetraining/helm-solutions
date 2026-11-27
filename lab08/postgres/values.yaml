@@ -1,0 +1,20 @@
+# Valeurs par défaut du chart postgres
+
+# Partagées avec le chart parent : base et utilisateur à créer
+global:
+  database:
+    name: postgres
+    user: postgres
+
+fullnameOverride: ""
+
+image: public.ecr.aws/wizetraining/postgres:16-alpine
+
+# Mot de passe : si vide, généré à l'installation puis conservé.
+password: ""
+# Secret existant à utiliser à la place (clés "username" et "password").
+existingSecret: ""
+
+initialCount: 0          # valeur de départ du compteur (premier démarrage seulement)
+storage: 1Gi
+resources: {}
