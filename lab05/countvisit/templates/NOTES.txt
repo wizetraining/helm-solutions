@@ -1,0 +1,16 @@
+Countvisit {{ .Chart.AppVersion }} est installé : release {{ .Release.Name }}, namespace {{ .Release.Namespace }}.
+{{- $fullname := include "countvisit.fullname" . }}
+{{ if eq .Values.webapp.service.type "NodePort" }}
+Adresse de l'application :
+  export NODE_PORT=$(kubectl get svc {{ $fullname }}-webapp -n {{ .Release.Namespace }} -o jsonpath='{.spec.ports[0].nodePort}')
+  echo http://$NODE_IP:$NODE_PORT
+{{- else if eq .Values.webapp.service.type "LoadBalancer" }}
+Adresse de l'application (l'IP peut mettre quelques secondes à apparaître) :
+  kubectl get svc {{ $fullname }}-webapp -n {{ .Release.Namespace }}
+{{- else }}
+L'application n'est pas exposée hors du cluster. Pour la tester :
+  kubectl port-forward svc/{{ $fullname }}-webapp -n {{ .Release.Namespace }} 8081:{{ .Values.webapp.service.port }}
+{{- end }}
+
+Suivre le démarrage :
+  kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }} -w

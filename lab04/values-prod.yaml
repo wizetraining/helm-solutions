@@ -1,0 +1,3 @@
+# Valeurs de production de Countvisit (Lab 04)
+# À passer à chaque install / upgrade : helm upgrade ... -f values-prod.yaml
+replicaCount: 3

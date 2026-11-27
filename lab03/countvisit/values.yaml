@@ -1,0 +1,19 @@
+# Valeurs par défaut du chart countvisit
+
+replicaCount: 2
+
+webapp:
+  image:
+    repository: public.ecr.aws/wizetraining/webapp-count-secure
+    tag: v1
+  service:
+    type: NodePort
+    port: 80
+    nodePort: 30080
+
+postgres:
+  image: public.ecr.aws/wizetraining/postgres:16-alpine
+  user: postgres
+  password: Countvisit-2026     # en clair ici : Helm l'encode en base64
+  database: countvisit
+  storage: 1Gi

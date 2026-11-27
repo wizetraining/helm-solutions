@@ -1,0 +1,38 @@
+# Valeurs par défaut du chart countvisit
+
+# Remplacent le nom du chart dans le nom des objets (voir _helpers.tpl)
+nameOverride: ""
+fullnameOverride: ""
+
+replicaCount: 2
+
+webapp:
+  image:
+    repository: public.ecr.aws/wizetraining/webapp-count-secure
+    tag: ""                      # vide = appVersion du Chart.yaml
+    pullPolicy: IfNotPresent
+  service:
+    type: NodePort               # ClusterIP, NodePort ou LoadBalancer
+    port: 80
+    nodePort: ""                 # vide = choisi par Kubernetes (NodePort uniquement)
+  probes:
+    enabled: true
+  resources: {}
+  # resources:
+  #   requests:
+  #     cpu: 50m
+  #     memory: 64Mi
+  #   limits:
+  #     memory: 128Mi
+  extraEnv: []
+  # extraEnv:
+  #   - name: LOG_LEVEL
+  #     value: debug
+
+postgres:
+  image: public.ecr.aws/wizetraining/postgres:16-alpine
+  user: postgres
+  password: ""                   # obligatoire : à fournir à l'installation
+  database: countvisit
+  storage: 1Gi
+  resources: {}

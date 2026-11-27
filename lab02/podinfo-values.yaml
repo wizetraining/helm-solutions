@@ -1,0 +1,8 @@
+# Lab 02 - valeurs personnalisées du chart podinfo
+# helm install podinfo podinfo/podinfo -n podinfo --create-namespace -f podinfo-values.yaml
+replicaCount: 2
+ui:
+  message: "Bonjour depuis Helm"
+  color: "#e8478b"
+service:
+  type: NodePort

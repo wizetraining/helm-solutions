@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-webapp
+  labels:
+    app: {{ .Release.Name }}
+    component: webapp
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+      component: webapp
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+        component: webapp
+    spec:
+      containers:
+      - name: webapp
+        image: "{{ .Values.webapp.image.repository }}:{{ .Values.webapp.image.tag }}"
+        ports:
+        - name: http
+          containerPort: 5000
+        envFrom:
+        - configMapRef:
+            name: {{ .Release.Name }}-webapp-config
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+        volumeMounts:
+        - name: pg-password
+          mountPath: /etc/app/secrets
+          readOnly: true
+      volumes:
+      - name: pg-password
+        secret:
+          secretName: {{ .Release.Name }}-pg-secret
+          items:
+          - key: password
+            path: pg_password
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-webapp
+  labels:
+    app: {{ .Release.Name }}
+    component: webapp
+spec:
+  type: {{ .Values.webapp.service.type }}
+  selector:
+    app: {{ .Release.Name }}
+    component: webapp
+  ports:
+  - name: http
+    port: {{ .Values.webapp.service.port }}
+    targetPort: http
+    nodePort: {{ .Values.webapp.service.nodePort }}

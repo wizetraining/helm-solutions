@@ -1,0 +1,6 @@
+Countvisit est installé dans le namespace {{ .Release.Namespace }} (release {{ .Release.Name }}).
+
+Ouvrez l'application sur : http://<IP d'un nœud>:{{ .Values.webapp.service.nodePort }}
+
+Suivre le démarrage :
+  kubectl get pods -n {{ .Release.Namespace }} -l app={{ .Release.Name }} -w
